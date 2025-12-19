@@ -1,0 +1,134 @@
+{
+  "ver": "1.0.27",
+  "importer": "image",
+  "imported": true,
+  "uuid": "585459f4-94a8-461b-91e2-5548e134ef27",
+  "files": [
+    ".json",
+    ".png"
+  ],
+  "subMetas": {
+    "6c48a": {
+      "importer": "texture",
+      "uuid": "585459f4-94a8-461b-91e2-5548e134ef27@6c48a",
+      "displayName": "红薯",
+      "id": "6c48a",
+      "name": "texture",
+      "userData": {
+        "wrapModeS": "clamp-to-edge",
+        "wrapModeT": "clamp-to-edge",
+        "imageUuidOrDatabaseUri": "585459f4-94a8-461b-91e2-5548e134ef27",
+        "isUuid": true,
+        "visible": false,
+        "minfilter": "linear",
+        "magfilter": "linear",
+        "mipfilter": "none",
+        "anisotropy": 0
+      },
+      "ver": "1.0.22",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    },
+    "f9941": {
+      "importer": "sprite-frame",
+      "uuid": "585459f4-94a8-461b-91e2-5548e134ef27@f9941",
+      "displayName": "红薯",
+      "id": "f9941",
+      "name": "spriteFrame",
+      "userData": {
+        "trimType": "auto",
+        "trimThreshold": 1,
+        "rotated": false,
+        "offsetX": 0,
+        "offsetY": 0,
+        "trimX": 1,
+        "trimY": 1,
+        "width": 164,
+        "height": 122,
+        "rawWidth": 166,
+        "rawHeight": 124,
+        "borderTop": 0,
+        "borderBottom": 0,
+        "borderLeft": 0,
+        "borderRight": 0,
+        "packable": true,
+        "pixelsToUnit": 100,
+        "pivotX": 0.5,
+        "pivotY": 0.5,
+        "meshType": 0,
+        "vertices": {
+          "rawPosition": [
+            -82,
+            -61,
+            0,
+            82,
+            -61,
+            0,
+            -82,
+            61,
+            0,
+            82,
+            61,
+            0
+          ],
+          "indexes": [
+            0,
+            1,
+            2,
+            2,
+            1,
+            3
+          ],
+          "uv": [
+            1,
+            123,
+            165,
+            123,
+            1,
+            1,
+            165,
+            1
+          ],
+          "nuv": [
+            0.006024096385542169,
+            0.008064516129032258,
+            0.9939759036144579,
+            0.008064516129032258,
+            0.006024096385542169,
+            0.9919354838709677,
+            0.9939759036144579,
+            0.9919354838709677
+          ],
+          "minPos": [
+            -82,
+            -61,
+            0
+          ],
+          "maxPos": [
+            82,
+            61,
+            0
+          ]
+        },
+        "isUuid": true,
+        "imageUuidOrDatabaseUri": "585459f4-94a8-461b-91e2-5548e134ef27@6c48a",
+        "atlasUuid": ""
+      },
+      "ver": "1.0.12",
+      "imported": true,
+      "files": [
+        ".json"
+      ],
+      "subMetas": {}
+    }
+  },
+  "userData": {
+    "type": "sprite-frame",
+    "hasAlpha": true,
+    "fixAlphaTransparencyArtifacts": false,
+    "redirect": "585459f4-94a8-461b-91e2-5548e134ef27@6c48a"
+  }
+}
