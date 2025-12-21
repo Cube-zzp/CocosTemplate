@@ -6,9 +6,11 @@ const { ccclass, property } = _decorator;
 @ccclass('GameModel')
 export class GameModel extends Singleton {
     //==================== 公有属性 ====================
-    public readonly GameName: string = "gandaji";
+    public readonly GameName: string = "TestGame";
     public readonly HomeSceneName: string = "HomeScene";
     public readonly MainGameSceneName: string = "MainGameScene";
+    public feedSubscribeStatus: boolean = true;
+    DouYinCloud = null
     /**发布平台类型 */
     releaseType: number;
     //==================== 私有属性 ====================
@@ -29,7 +31,7 @@ export class GameModel extends Singleton {
 
     public get level(): number {
         return this._level;
-        
+
     }
     public set level(value: number) {
         this._level = value;

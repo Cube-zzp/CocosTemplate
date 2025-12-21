@@ -19,6 +19,9 @@ export class AdManager_ZJ {
     /** bannerID */
     ad_banner_id: string = "5qmmte1agjm5fjd50r";
 
+    /** 设备信息 */
+    deviceInfo: any;
+
     /** 录屏相关 */
     recorder: any = null;
     videoPath: any = null;   //录屏路径
@@ -244,8 +247,6 @@ export class AdManager_ZJ {
             console.log(iphoneData);
             tt.showGridGamePanel({
                 query: {   //Json 格式
-                    '花花僵尸': 'ttd12aa7974e142ca002'
-                    // '套个甜甜圈神龙版': 'tt3fa54918a09c3fc802',
                     // '山楂串': 'ttcf15b9a8502cccbb02',
                     // '合成大西瓜原创版': 'tt425534e8dd6e24d1'
                 },
@@ -268,13 +269,14 @@ export class AdManager_ZJ {
         tt.hideGridGamePanel();
     };
     /** 添加桌面功能 */
-    addTable() {
+    addTable(successCb: Function) {
         if (GameModel.instance.releaseType != releaseType.applet_ziJie) { return; }
 
         tt.addShortcut({
             success: function (res: any) {
                 console.log("添加桌面成功！" + res);
                 // EventManager.dispachEvent(EventData.ADD_TABLE_SUCESS);
+                successCb && successCb();
             },
             fail: function (res: any) {
                 console.log("添加桌面失败！" + res);
@@ -297,7 +299,7 @@ export class AdManager_ZJ {
         });
     }
     /** 添加震动 */
-    addVibrate() {
+    shortVibrate() {
         // if (GameModel.instance.releaseType == releaseType.applet_ziJie) {
 
         //     wx.vibrateShort("light");
@@ -337,6 +339,11 @@ export class AdManager_ZJ {
     /** 写入排行榜数据 */
     setImRankData(dataType: number, score: string, priority: number) {
         if (GameModel.instance.releaseType != releaseType.applet_ziJie) { return; }
+        // 不在今日头条环境下调用
+        let appInfoName = tt.getSystemInfoSync().appName;
+        if (appInfoName == 'Toutiao') {
+            return
+        }
         tt.setImRankData({
             dataType: dataType, //成绩为枚举类型，因为段位不是一个数字
             value: score, //分数
@@ -353,23 +360,35 @@ export class AdManager_ZJ {
     /** 显示排行榜 */
     getImRankList(dataType: number, rankTitle: string, suffix: string) {
         if (GameModel.instance.releaseType != releaseType.applet_ziJie) { return; }
-
-
-        tt.getImRankList({
-            relationType: "default", //好友及总榜都展示
-            dataType: dataType, //只圈选type为枚举类型的数据进行排序
-            rankType: "all", //day为当日写入的数据做排序，week为自然周，month为自然月，all为半年
-            suffix: suffix, //为空或不填，一般枚举类型不需要填后缀
-            rankTitle: rankTitle, //标题
+        // 不在今日头条环境下调用
+        let appInfoName = tt.getSystemInfoSync().appName;
+        if (appInfoName == 'Toutiao') {
+            return
+        }
+        tt.login({
+            force: true,
             success(res) {
-                console.log(`获取排行榜数据成功: ${res}`);
+                console.log(`login 调用成功${res.code} ${res.anonymousCode}`);
+                tt.getImRankList({
+                    relationType: "default", //好友及总榜都展示
+                    dataType: dataType, //只圈选type为枚举类型的数据进行排序
+                    rankType: "all", //day为当日写入的数据做排序，week为自然周，month为自然月，all为半年
+                    suffix: suffix, //为空或不填，一般枚举类型不需要填后缀
+                    rankTitle: rankTitle, //标题
+                    success(res) {
+                        console.log(`获取排行榜数据成功: ${res}`);
+                    },
+                    fail(res) {
+                        console.log(`获取排行榜数据错误: ${res.errMsg}`);
+                    },
+                })
             },
             fail(res) {
-                console.log(`获取排行榜数据错误: ${res.errMsg}`);
+                console.log(`login 调用失败`);
             },
         });
     }
-    shareGame(shareTitle?: string, successCb?: Function) {
+    shareGame(shareTitle?: string, successCb?: Function, failCb?: Function) {
         let rType = GameModel.instance.releaseType;
         if (rType != releaseType.applet_ziJie) { return; }
         shareTitle = shareTitle || '大格局~~';
@@ -399,6 +418,7 @@ export class AdManager_ZJ {
             },
             fail(e: any) {
                 console.log('分享游戏失败' + e);
+                failCb && failCb();
             }
         });
         /** 进入侧边栏 */
@@ -419,5 +439,173 @@ export class AdManager_ZJ {
                 // 跳转失败回调逻辑
             },
         });
+    }
+    private _isLaunchFromSidebar: boolean = false;
+    public onCheckLaunchFromSidebar(res: any) {
+        if (GameModel.instance.releaseType != releaseType.applet_ziJie) { return; }
+        // 注册恢复到前台事件，判定是否在侧边栏启动
+
+        if (res.launch_from && res.launch_from == "homepage") {
+            this._isLaunchFromSidebar = true;
+            console.log("从侧边栏启动", res.launch_from, res.launch_from.exist);
+            // let actName = DailyRefreshItems.launchFromSidebar;
+            // this.getReward(actName);
+        } else {
+            console.log("非侧边栏进入", res);
+            this._isLaunchFromSidebar = false;
+        }
+    }
+    public onShow(callFuncArr?: Function[]) {
+        if (GameModel.instance.releaseType != releaseType.applet_ziJie) { return; }
+        tt.onShow((res) => {
+            console.log("抖音回到前台");
+            callFuncArr && callFuncArr.forEach(func => {
+                func && func(res);
+            });
+        });
+    }
+    public onHide(callFuncArr?: Function[]) {
+        if (GameModel.instance.releaseType != releaseType.applet_ziJie) { return; }
+        tt.onHide(() => {
+            console.log("抖音进入后台");
+            callFuncArr && callFuncArr.forEach(func => {
+                func && func();
+            });
+        });
+    }
+    /** 初始化设备信息 */
+    private _initDeviceInfo() {
+        if (GameModel.instance.releaseType != releaseType.applet_ziJie) { return; }
+        try {
+            var res = tt.getSystemInfoSync();
+            this.deviceInfo = res;
+            console.log(`手机型号为 ${res.brand}`);
+        } catch (error) {
+            console.log(`获取系统信息失败`);
+        }
+    }
+    /** 判断是否是IPhone */
+    isIPhone() {
+
+        return this.deviceInfo && (this.deviceInfo.brand == 'iPhone' || this.deviceInfo.brand == 'Apple');
+    }
+    /** 获取openid */
+    getLoginCode(): Promise<string> {
+        if (GameModel.instance.releaseType != releaseType.applet_ziJie) { return; }
+        return new Promise((resolve, reject) => {
+            tt.login({
+                force: true,
+                success(res) {
+                    // console.log(`获取openid 时的 ${res} code ${res.code}`);
+
+                    return resolve(res.code);
+                },
+                fail(res) {
+                    console.log(`login 调用失败`);
+                    return reject(null);
+                },
+            });
+        })
+    }
+    /** 检查是否订阅了视频号 */
+    checkFeedSubscribe() {
+        if (GameModel.instance.releaseType != releaseType.applet_ziJie) { return; }
+        tt.checkFeedSubscribeStatus({
+            type: "play",
+            scene: 3,
+            success(res) {
+                console.log("是否订阅", res);
+                GameModel.instance.feedSubscribeStatus = res.status;
+            },
+            fail(res) {
+                console.log(res.errMsg)
+            },
+        })
+    }
+
+    feedSubscribe(finishBack?: () => void, errorBack?: () => void) {
+        if (GameModel.instance.releaseType != releaseType.applet_ziJie) { return; }
+        tt.requestFeedSubscribe({
+            type: "play",
+            scene: 3,
+            contentIDs: ["CONTENT12626995202"],
+            success(res) {
+                console.log(res.success);
+                if (res.success) {
+                    finishBack && finishBack();
+                } else {
+                    errorBack && errorBack();
+                }
+
+            },
+            fail(res) {
+                console.log(res.errMsg);
+            },
+        })
+    }
+    followUserProfile(finishBack?: () => void, errorBack?: () => void) {
+        if (GameModel.instance.releaseType != releaseType.applet_ziJie) { return; }
+        tt.openAwemeUserProfile({
+            success: (res) => {
+                console.log('是否关注抖音号', res.hasFollowed)
+                if (res.hasFollowed) {
+                    finishBack && finishBack();
+                }
+            },
+            fail: (res) => {
+                console.log('调用失败', res)
+                errorBack && errorBack();
+            }
+        })
+    }
+    checkFollowFollowState(options) {
+        if (GameModel.instance.releaseType != releaseType.applet_ziJie) { return; }
+        tt.checkFollowAwemeState({
+            success(res) {
+                console.log("调用成功", res);
+                if (!res.hasFollowed) {
+                    options.success();
+                }
+            },
+            fail(res) {
+                console.log("调用失败", res);
+            },
+        });
+    }
+    GetCloudData() {
+        if (GameModel.instance.releaseType != releaseType.applet_ziJie) { return; }
+        return new Promise((resolve, reject) => {
+            tt.login({
+                force: true,
+                success: async (res) => {
+                    // console.log(`获取openid 时的 ${res} code ${res.code}`);
+                    const cloud = tt.createCloud({
+                        envID: 'env-WlfFp6BagD',
+                    });
+                    GameModel.instance.DouYinCloud = cloud;
+                    this.DataByteCloud();
+
+
+                },
+                fail(res) {
+                    console.log(`login 数据库调用失败`);
+                },
+            });
+        })
+
+    }
+    /**字节云服务器 */
+    public async DataByteCloud() {
+        const db = await GameModel.instance.DouYinCloud.database()
+        const user_infos = await db.collection("user_infos").get()
+        var data = user_infos.data
+        // 检查是否有数据
+        if (data.length == 0) {
+            await db.collection("user_infos").add({ name: "CDX" })
+        }
+
+        // console.log("云数据", data);
+        // console.log("测试", data[0])
+        // this.downloadServerData(data[0])
     }
 }

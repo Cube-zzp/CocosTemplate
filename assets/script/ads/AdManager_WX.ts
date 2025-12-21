@@ -20,7 +20,7 @@ export class AdManager_WX {
     ad_banner: any = null;  //banner广告;
     ad_video: any = null;  //视频广告;
 
-    gameName:string = "魔方拆拆乐";  //游戏名字
+    gameName: string = "";  //游戏名字
 
     videoBack: () => void | null;  //视频广告完成回调
     errorBack: (isOut: boolean) => void | null;  //视频广告失败回调
@@ -161,51 +161,59 @@ export class AdManager_WX {
     };
 
     /** 分享视频   shareTitle 分享内容  imgUrl 分享图路径 resource下的 */
-    shareFriends(shareTitle?: string , imgUrl:string = "share") {
+    shareFriends(shareTitle?: string, imgUrl: string = "share") {
         if (GameModel.instance.releaseType != releaseType.applet_wechat) { return; }
         var self = this;
         // wx.showShareMenu();
 
         shareTitle = shareTitle || '快来大战25个回合~~';
-        resources.load(imgUrl, Asset , ( err:Error , asset: Asset ) => {
-            wx.shareAppMessage({
-                title: shareTitle ,
-                imageUrl: asset.nativeUrl ,
-                success(res:any) {
-                    console.log("分享成功:", res);
-                    return;
-                },
-                fail(res:any) {
-                    // 转发失败
-                    wx.showToast({
-                        title: '分享失败',
-                        icon: 'none',
-                        duration: 1500//持续的时间
-                    })
-                    return;
-                }
-            });
-        } );
+        // resources.load(imgUrl, Asset, (err: Error, asset: Asset) => {
+        //     let imageUrl: string = asset.nativeUrl;
+        // });
+        let remoteUrl = '';
+        wx.shareAppMessage({
+            title: shareTitle,
+            imageUrl: remoteUrl,
+            success(res: any) {
+                console.log("分享成功:", res);
+                return;
+            },
+            fail(res: any) {
+                // 转发失败
+                wx.showToast({
+                    title: '分享失败',
+                    icon: 'none',
+                    duration: 1500//持续的时间
+                })
+                return;
+            }
+        });
     };
     /** 添加右上角三个点分享 */
-    addShareMenu(shareTitle?: string ,imgUrl:string = "share") {
+    addShareMenu(shareTitle?: string, imgUrl: string = "share") {
         if (GameModel.instance.releaseType != releaseType.applet_wechat) { return; }
 
         shareTitle = shareTitle || ""
-        wx.showShareMenu( {
+        wx.showShareMenu({
             withShareTicket: true,
             menus: ['shareAppMessage', 'shareTimeline'],
-        } );
+        });
         console.log("添加右上角三个点分享");
-        resources.load( imgUrl , Asset , (err:Error , asset: Asset) => {
+        resources.load(imgUrl, Asset, (err: Error, asset: Asset) => {
             console.log(asset.nativeUrl);
-            wx.onShareAppMessage(() => {
-                return {
-                  title: this.gameName,
-                  imageUrl: asset.nativeUrl // 图片 URL
-                }
-            });
-        } );
+
+        });
+        wx.onShareAppMessage(() => {
+            let titles = [];
+            shareTitle = titles[Math.floor(Math.random() * titles.length)];
+            //分享图片
+            // let remoteUrl = `https://game.vsane.com/Share/2025/cdxwx${Math.ceil(Math.random() * 8)}.png`;
+            let remoteUrl = ''
+            return {
+                title: shareTitle,
+                imageUrl: remoteUrl // 图片 URL
+            }
+        });
     };
     /** 跳转其他更多游戏 */
     toMoreGame() {
@@ -222,11 +230,11 @@ export class AdManager_WX {
         });
     };
     /** 震动 */
-    vibrate(){
+    shortVibrate() {
         if (GameModel.instance.releaseType != releaseType.applet_wechat) { return; }
         // console.log("vibrateShort")
         wx.vibrateShort({
-            type:'medium'
+            type: 'medium'
         })
     }
     /** 添加桌面功能 */
@@ -234,5 +242,42 @@ export class AdManager_WX {
     }
     /** 是否已经添加过桌面了 */
     isAddTable() {
+    }
+    public onShow(callFuncArr?: Function[]) {
+
+        wx.onShow(function (res) {
+            console.log('小程序进入前台', res);
+            // 在这里可以执行一些恢复工作，比如恢复视频播放、重新加载数据等
+            callFuncArr && callFuncArr.forEach(func => {
+                func && func(res);
+            });
+        });
+    }
+    public onHide(callFuncArr?: Function[]) {
+
+        wx.onHide(function (res) {
+            console.log('小程序进入后台', res);
+            // 在这里可以执行一些清理工作，比如暂停视频播放、保存数据等
+            callFuncArr && callFuncArr.forEach(func => {
+                func && func(res);
+            });
+        });
+    }
+
+    /** 获取openid */
+    getLoginCode(): Promise<string> {
+        return new Promise((resolve, reject) => {
+            wx.login({
+                success(res) {
+
+                    if (res.code) {
+                        return resolve(res.code);
+                    } else {
+                        console.log('登录失败！' + res.errMsg);
+                        return reject(null);
+                    }
+                }
+            })
+        })
     }
 }
