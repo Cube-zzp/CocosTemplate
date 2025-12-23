@@ -20,8 +20,6 @@ export class LoadScene extends Component {
     public releaseType: releaseType = releaseType.test_TEST;
 
     protected onLoad(): void {
-        let a = [[0], [0]]
-        console.log(a[1][2])
         GameModel.instance.initGameModel(this.releaseType);
         AudioManager.init();
         UIManager.instance.init();

@@ -73,8 +73,8 @@
     },
     "_contentSize": {
       "__type__": "cc.Size",
-      "width": 193,
-      "height": 86
+      "width": 124,
+      "height": 151
     },
     "_anchorPoint": {
       "__type__": "cc.Vec2",
@@ -110,7 +110,7 @@
       "a": 255
     },
     "_spriteFrame": {
-      "__uuid__": "71348107-43ef-4e70-a5d1-9b718888561c@f9941",
+      "__uuid__": "e33dcfcc-b06b-4688-8060-87f44b37a7ad@f9941",
       "__expectedType__": "cc.SpriteFrame"
     },
     "_type": 0,
@@ -125,7 +125,10 @@
     "_fillRange": 0,
     "_isTrimmedMode": true,
     "_useGrayscale": false,
-    "_atlas": null,
+    "_atlas": {
+      "__uuid__": "2b9c3048-a7f1-41fe-9dd6-e20e959ac49a",
+      "__expectedType__": "cc.SpriteAtlas"
+    },
     "_id": ""
   },
   {
@@ -141,6 +144,7 @@
       "__id__": 0
     },
     "fileId": "f6JIOCgOpMyYuVu3nnkJFN",
+    "instance": null,
     "targetOverrides": null
   }
 ]

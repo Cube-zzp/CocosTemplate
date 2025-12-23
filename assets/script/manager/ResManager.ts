@@ -25,6 +25,7 @@ export class ResManager extends Singleton {
         const assetType = js.getClassName(asset);
         const cacheKey = `${key}:${assetType}`;
         this._assetsCache.set(cacheKey, asset);
+        // console.log(`[ResManager] 存储资源: ${cacheKey}`, asset);
     }
     //移除资源
     public removeAsset<T extends typeof Asset>(key: string, type: T): void {
@@ -131,7 +132,9 @@ export class ResManager extends Singleton {
             console.warn(`Bundle ${bundleName} not found.`);
             return;
         }
-        bundle.release(path)
+        console.log(`[ResManager] 移除bundle资源: ${bundleName} ${path}`);
+
+        bundle.release(path);
     }
     /**
      * 清除bundle中所有资源
@@ -145,6 +148,8 @@ export class ResManager extends Singleton {
             return;
         }
         bundle.releaseAll();
+        console.log(this._assetsCache)
+
     }
     /**获取资源
      * @param path 资源路径

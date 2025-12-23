@@ -52,6 +52,7 @@ export class HomeScene extends Component {
         console.log("play");
         // AudioManager.playSound("gz", 0.5);
         //AudioManager.playLongSound("homeBobao",0.5);
+        ResManager.instance.clearBundleAssets("homeBundle")
         director.loadScene("MainGameScene");
     }
     protected onEnable(): void {
@@ -77,6 +78,7 @@ export class HomeScene extends Component {
                     ResManager.instance.setAsset(asset.name, asset);
                 }
             });
+            console.log('资源加载完成:', ResManager.instance.assetsCache);
         }
     }
 }
